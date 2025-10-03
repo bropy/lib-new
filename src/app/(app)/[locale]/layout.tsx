@@ -4,6 +4,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import { getMessages } from 'next-intl/server';
 import { RestApiProvider } from '@/pkg/libraries/rest-api';
 import { UiProvider } from '@/pkg/libraries/ui';
+import { GrowthBookProviderWrapper } from '@/pkg/libraries/growthbook';
+import { AnalyticsProvider } from '@/pkg/libraries/analytics';
 import { NavbarComponent } from '@/app/widgets/navbar';
 
 import '@/config/styles/globals.css';
@@ -43,10 +45,14 @@ export default async function RootLayout({
         <NextIntlClientProvider messages={messages}>
           <RestApiProvider>
             <UiProvider>
-              <div className='min-h-screen bg-background'>
-                <NavbarComponent />
-                <main className='container mx-auto px-4 py-8'>{children}</main>
-              </div>
+              <GrowthBookProviderWrapper>
+                <AnalyticsProvider>
+                  <div className='min-h-screen bg-background'>
+                    <NavbarComponent />
+                    <main className='container mx-auto px-4 py-8'>{children}</main>
+                  </div>
+                </AnalyticsProvider>
+              </GrowthBookProviderWrapper>
             </UiProvider>
           </RestApiProvider>
         </NextIntlClientProvider>
