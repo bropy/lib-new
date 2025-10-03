@@ -1,1 +1,1 @@
-export {default as SearchBar} from './search.component';
+export { default as SearchBar } from './search.component';

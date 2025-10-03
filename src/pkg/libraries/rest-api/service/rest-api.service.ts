@@ -1,6 +1,11 @@
-import { defaultShouldDehydrateQuery, isServer, keepPreviousData, QueryClient } from '@tanstack/react-query'
+import {
+  defaultShouldDehydrateQuery,
+  isServer,
+  keepPreviousData,
+  QueryClient,
+} from '@tanstack/react-query';
 
-let browserQueryClient: QueryClient | undefined = undefined
+let browserQueryClient: QueryClient | undefined = undefined;
 
 // make query client
 const makeQueryClient = () => {
@@ -13,20 +18,23 @@ const makeQueryClient = () => {
         placeholderData: keepPreviousData,
       },
       dehydrate: {
-        shouldDehydrateQuery: (query) => {
-          return defaultShouldDehydrateQuery(query) || query.state.status === 'pending'
+        shouldDehydrateQuery: query => {
+          return (
+            defaultShouldDehydrateQuery(query) ||
+            query.state.status === 'pending'
+          );
         },
       },
     },
-  })
-}
+  });
+};
 
 // query client
 export const getQueryClient = () => {
   if (isServer) {
-    return makeQueryClient()
+    return makeQueryClient();
   } else {
-    if (!browserQueryClient) browserQueryClient = makeQueryClient()
-    return browserQueryClient
+    if (!browserQueryClient) browserQueryClient = makeQueryClient();
+    return browserQueryClient;
   }
-}
+};

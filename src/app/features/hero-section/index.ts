@@ -1,1 +1,1 @@
-export {default as HeroSection} from './hero-section.component';
+export { default as HeroSection } from './hero-section.component';

@@ -1,1 +1,1 @@
-export { BookComments } from './book-comments.component'
+export { BookComments } from './book-comments.component';

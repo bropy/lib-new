@@ -1,1 +1,1 @@
-export { TrendingBooksComponent } from './trending-books.component'
+export { TrendingBooksComponent } from './trending-books.component';

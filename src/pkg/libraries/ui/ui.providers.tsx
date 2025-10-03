@@ -1,6 +1,6 @@
-'use client'
-import { HeroUIProvider } from "@heroui/react";
-import React, { FC, ReactNode } from "react";
+'use client';
+import { HeroUIProvider } from '@heroui/react';
+import React, { FC, ReactNode } from 'react';
 
 // interface
 interface Iprops {
@@ -8,15 +8,10 @@ interface Iprops {
 }
 
 // component
-const UiProvider: FC<Readonly<Iprops>> = (props) =>{
+const UiProvider: FC<Readonly<Iprops>> = props => {
+  const { children } = props;
 
-    const {children}=props;
-
-    // return
-    return(
-        <HeroUIProvider>
-            {children}
-        </HeroUIProvider>
-    )
-}
+  // return
+  return <HeroUIProvider>{children}</HeroUIProvider>;
+};
 export default UiProvider;

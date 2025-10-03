@@ -3,13 +3,13 @@ import { routing } from './i18n/routing';
 
 export default getRequestConfig(async ({ locale }) => {
   // Validate that the incoming `locale` parameter is valid
-  if (!routing.locales.includes(locale as any)) {
+  if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
     // Return default locale if invalid
     locale = routing.defaultLocale;
   }
 
   return {
-    locale,
-    messages: (await import(`../translations/${locale}.json`)).default
+    locale: locale as string,
+    messages: (await import(`../translations/${locale}.json`)).default,
   };
 });

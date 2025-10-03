@@ -9,7 +9,7 @@ export const routing = defineRouting({
   defaultLocale: 'en',
 
   // Always show the locale in the URL
-  localePrefix: 'always'
+  localePrefix: 'always',
 });
 
 // Lightweight wrappers around Next.js' navigation APIs

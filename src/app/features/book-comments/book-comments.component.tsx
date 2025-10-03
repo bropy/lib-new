@@ -1,108 +1,157 @@
-'use client'
+'use client';
 
-import { useState, useEffect } from 'react'
-import { useTranslations } from 'next-intl'
-import { 
-  Card, 
-  CardBody, 
-  CardHeader, 
-  Button, 
-  Textarea, 
-  Input, 
-  Rating,
-  Divider,
+import { FC, useState, useEffect, useCallback } from 'react';
+import { useForm } from 'react-hook-form';
+import { useTranslations } from 'next-intl';
+import {
+  Card,
+  CardBody,
+  CardHeader,
+  Button,
+  Textarea,
+  Input,
   Chip,
-  Avatar
-} from '@heroui/react'
-import { Send, Star } from 'lucide-react'
-import { supabase, type Comment, type CommentInsert } from '@/pkg/libraries/supabase'
+  Avatar,
+} from '@heroui/react';
+import { Send, Star } from 'lucide-react';
+import {
+  supabase,
+  type Comment,
+  type CommentInsert,
+} from '@/pkg/libraries/supabase';
+import { Rating } from '@/app/shared/ui/rating';
+import { useUserStore } from '@/app/shared/store/user.store';
 
-interface BookCommentsProps {
-  bookId: string
+// interface
+interface IBookCommentsProps {
+  readonly bookId: string;
 }
 
-export const BookComments = ({ bookId }: BookCommentsProps) => {
-  const t = useTranslations('book')
-  const [comments, setComments] = useState<Comment[]>([])
-  const [loading, setLoading] = useState(true)
-  const [submitting, setSubmitting] = useState(false)
-  
-  // Form state
-  const [userName, setUserName] = useState('')
-  const [userEmail, setUserEmail] = useState('')
-  const [content, setContent] = useState('')
-  const [rating, setRating] = useState(0)
+interface ICommentFormData {
+  readonly userName: string;
+  readonly userEmail: string;
+  readonly content: string;
+  readonly rating: number;
+}
 
-  // Load comments
-  useEffect(() => {
-    loadComments()
-  }, [bookId])
+// component
+export const BookComments: FC<IBookCommentsProps> = ({ bookId }) => {
+  const t = useTranslations('book');
+  const { user, setUser, isLoggedIn } = useUserStore();
+  const [comments, setComments] = useState<Comment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
 
-  const loadComments = async () => {
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    watch,
+    formState: { errors, isValid },
+  } = useForm<ICommentFormData>({
+    defaultValues: {
+      userName: user?.name || '',
+      userEmail: user?.email || '',
+      content: '',
+      rating: 0,
+    },
+    mode: 'onChange',
+  });
+
+  const watchedRating = watch('rating');
+
+  const loadComments = useCallback(async () => {
     try {
-      setLoading(true)
+      setLoading(true);
       const { data, error } = await supabase
         .from('comments')
         .select('*')
         .eq('book_id', bookId)
-        .order('created_at', { ascending: false })
+        .order('created_at', { ascending: false });
 
       if (error) {
-        console.error('Error loading comments:', error)
-        return
+        console.error('Error loading comments:', error);
+        return;
       }
 
-      setComments(data || [])
+      setComments(data || []);
     } catch (error) {
-      console.error('Error loading comments:', error)
+      console.error('Error loading comments:', error);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  }, [bookId]);
 
-  const handleSubmitComment = async () => {
-    if (!content.trim() || !userName.trim() || !userEmail.trim()) {
-      alert('Please fill in all required fields')
-      return
+  useEffect(() => {
+    loadComments();
+  }, [loadComments]);
+
+  useEffect(() => {
+    if (user) {
+      setValue('userName', user.name);
+      setValue('userEmail', user.email);
     }
+  }, [user, setValue]);
 
+  const onSubmit = async (data: ICommentFormData) => {
     try {
-      setSubmitting(true)
-      
+      setSubmitting(true);
+
+      if (!isLoggedIn()) {
+        setUser({
+          name: data.userName.trim(),
+          email: data.userEmail.trim(),
+        });
+      } else {
+        if (
+          user &&
+          (user.name !== data.userName.trim() ||
+            user.email !== data.userEmail.trim())
+        ) {
+          useUserStore.getState().updateUser({
+            name: data.userName.trim(),
+            email: data.userEmail.trim(),
+          });
+        }
+      }
+
       const newComment: CommentInsert = {
         book_id: bookId,
-        user_name: userName.trim(),
-        user_email: userEmail.trim(),
-        content: content.trim(),
-        rating: rating > 0 ? rating : undefined
-      }
+        user_name: data.userName.trim(),
+        user_email: data.userEmail.trim(),
+        content: data.content.trim(),
+        rating: data.rating > 0 ? data.rating : undefined,
+      };
 
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('comments')
         .insert([newComment])
-        .select()
+        .select();
 
       if (error) {
-        console.error('Error submitting comment:', error)
-        alert('Failed to submit comment. Please try again.')
-        return
+        console.error('Error submitting comment:', error);
+        alert('Failed to submit comment. Please try again.');
+        return;
       }
 
-      // Reset form
-      setContent('')
-      setRating(0)
-      
-      // Reload comments
-      await loadComments()
-      
-      alert('Comment submitted successfully!')
+      reset({
+        userName: user?.name || '',
+        userEmail: user?.email || '',
+        content: '',
+        rating: 0,
+      });
+
+      await loadComments();
+
+      alert('Comment submitted successfully!');
     } catch (error) {
-      console.error('Error submitting comment:', error)
-      alert('Failed to submit comment. Please try again.')
+      console.error('Error submitting comment:', error);
+      alert('Failed to submit comment. Please try again.');
     } finally {
-      setSubmitting(false)
+      setSubmitting(false);
     }
-  }
+  };
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('en-US', {
@@ -110,116 +159,149 @@ export const BookComments = ({ bookId }: BookCommentsProps) => {
       month: 'short',
       day: 'numeric',
       hour: '2-digit',
-      minute: '2-digit'
-    })
-  }
+      minute: '2-digit',
+    });
+  };
 
   if (loading) {
     return (
-      <Card className="w-full">
-        <CardBody className="p-6">
-          <div className="text-center">Loading comments...</div>
+      <Card className='w-full'>
+        <CardBody className='p-6'>
+          <div className='text-center'>Loading comments...</div>
         </CardBody>
       </Card>
-    )
+    );
   }
 
+  // return
   return (
-    <div className="space-y-6">
-      <Card className="w-full">
+    <div className='space-y-6'>
+      <Card className='w-full'>
         <CardHeader>
-          <h3 className="text-xl font-bold">Leave a Comment</h3>
+          <h3 className='text-xl font-bold'>{t('leaveComment')}</h3>
         </CardHeader>
-        <CardBody className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <Input
-              label="Your Name"
-              placeholder="Enter your name"
-              value={userName}
-              onChange={(e) => setUserName(e.target.value)}
-              isRequired
-            />
-            <Input
-              label="Your Email"
-              placeholder="Enter your email"
-              type="email"
-              value={userEmail}
-              onChange={(e) => setUserEmail(e.target.value)}
-              isRequired
-            />
-          </div>
-          
-          <div>
-            <label className="text-sm font-medium mb-2 block">Rating (Optional)</label>
-            <Rating
-              value={rating}
-              onChange={setRating}
-              size="lg"
-              showStars
-            />
-          </div>
-          
-          <Textarea
-            label="Your Comment"
-            placeholder="Share your thoughts about this book..."
-            value={content}
-            onChange={(e) => setContent(e.target.value)}
-            minRows={3}
-            isRequired
-          />
-          
-          <Button
-            color="primary"
-            startContent={<Send className="w-4 h-4" />}
-            onPress={handleSubmitComment}
-            isLoading={submitting}
-            disabled={!content.trim() || !userName.trim() || !userEmail.trim()}
-          >
-            Submit Comment
-          </Button>
+        <CardBody className='space-y-4'>
+          <form onSubmit={handleSubmit(onSubmit)} className='space-y-4'>
+            <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
+              <div>
+                <Input
+                  label='Your Name'
+                  placeholder='Enter your name'
+                  {...register('userName', {
+                    required: 'Name is required',
+                    minLength: {
+                      value: 2,
+                      message: 'Name must be at least 2 characters',
+                    },
+                  })}
+                  isInvalid={!!errors.userName}
+                  errorMessage={errors.userName?.message}
+                  isRequired
+                />
+              </div>
+              <div>
+                <Input
+                  label='Your Email'
+                  placeholder='Enter your email'
+                  type='email'
+                  {...register('userEmail', {
+                    required: 'Email is required',
+                    pattern: {
+                      value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                      message: 'Invalid email address',
+                    },
+                  })}
+                  isInvalid={!!errors.userEmail}
+                  errorMessage={errors.userEmail?.message}
+                  isRequired
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className='text-sm font-medium mb-2 block'>
+                {t('rating')} (Optional)
+              </label>
+              <Rating
+                value={watchedRating}
+                onChange={value => setValue('rating', value)}
+                size='lg'
+              />
+            </div>
+
+            <div>
+              <Textarea
+                label='Your Comment'
+                placeholder='Share your thoughts about this book...'
+                {...register('content', {
+                  required: 'Comment is required',
+                  minLength: {
+                    value: 10,
+                    message: 'Comment must be at least 10 characters',
+                  },
+                })}
+                isInvalid={!!errors.content}
+                errorMessage={errors.content?.message}
+                minRows={3}
+                isRequired
+              />
+            </div>
+
+            <Button
+              type='submit'
+              color='primary'
+              startContent={<Send className='w-4 h-4' />}
+              isLoading={submitting}
+              disabled={!isValid}
+            >
+              {t('submitComment')}
+            </Button>
+          </form>
         </CardBody>
       </Card>
 
-      <div className="space-y-4">
-        <h3 className="text-xl font-bold">
-          Comments ({comments.length})
+      <div className='space-y-4'>
+        <h3 className='text-xl font-bold'>
+          {t('comments')} ({comments.length})
         </h3>
-        
+
         {comments.length === 0 ? (
           <Card>
-            <CardBody className="text-center py-8">
-              <p className="text-default-500">No comments yet. Be the first to share your thoughts!</p>
+            <CardBody className='text-center py-8'>
+              <p className='text-default-500'>{t('noComments')}</p>
             </CardBody>
           </Card>
         ) : (
-          <div className="space-y-4">
-            {comments.map((comment) => (
+          <div className='space-y-4'>
+            {comments.map(comment => (
               <Card key={comment.id}>
-                <CardBody className="p-4">
-                  <div className="flex items-start gap-3">
+                <CardBody className='p-4'>
+                  <div className='flex items-start gap-3'>
                     <Avatar
                       name={comment.user_name}
-                      size="sm"
-                      className="flex-shrink-0"
+                      size='sm'
+                      className='flex-shrink-0'
                     />
-                    <div className="flex-1 space-y-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-semibold">{comment.user_name}</span>
+                    <div className='flex-1 space-y-2'>
+                      <div className='flex items-center gap-2'>
+                        <span className='font-semibold'>
+                          {comment.user_name}
+                        </span>
                         {comment.rating && (
                           <Chip
-                            size="sm"
-                            color="warning"
-                            variant="flat"
-                            startContent={<Star className="w-3 h-3" />}
+                            size='sm'
+                            color='warning'
+                            variant='flat'
+                            startContent={<Star className='w-3 h-3' />}
                           >
                             {comment.rating}/5
                           </Chip>
                         )}
-                        <span className="text-xs text-default-500">
+                        <span className='text-xs text-default-500'>
                           {formatDate(comment.created_at)}
                         </span>
                       </div>
-                      <p className="text-default-700">{comment.content}</p>
+                      <p className='text-default-700'>{comment.content}</p>
                     </div>
                   </div>
                 </CardBody>
@@ -229,5 +311,5 @@ export const BookComments = ({ bookId }: BookCommentsProps) => {
         )}
       </div>
     </div>
-  )
-}
+  );
+};

@@ -1,1 +1,1 @@
-export {default as UiProvider} from './ui.providers'
+export { default as UiProvider } from './ui.providers';

@@ -1,50 +1,60 @@
-'use client'
+'use client';
 
-import { Button } from '@heroui/react'
-import { useTranslations } from 'next-intl'
-import { useWatchedBooksStore } from '@/app/shared/store/watched-books.store'
-import { Eye, EyeOff } from 'lucide-react'
+import { FC } from 'react';
+import { Button } from '@heroui/react';
+import { useTranslations } from 'next-intl';
+import { useWatchedBooksStore } from '@/app/shared/store/watched-books.store';
+import { Eye, EyeOff } from 'lucide-react';
 
-interface BookWatchButtonProps {
-  bookId: string
-  bookTitle: string
-  bookAuthor?: string
-  bookCover?: string
+/**
+ * Props interface for BookWatchButton component
+ */
+interface IBookWatchButtonProps {
+  readonly bookId: string;
+  readonly bookTitle: string;
+  readonly bookAuthor?: string;
+  readonly bookCover?: string;
 }
 
-export const BookWatchButton = ({ 
-  bookId, 
-  bookTitle, 
-  bookAuthor, 
-  bookCover 
-}: BookWatchButtonProps) => {
-  const t = useTranslations('book')
-  const { isWatched, addWatchedBook, removeWatchedBook } = useWatchedBooksStore()
-  
-  const watched = isWatched(bookId)
+/**
+ * Book watch button component for marking books as watched/unwatched
+ */
+export const BookWatchButton: FC<IBookWatchButtonProps> = ({
+  bookId,
+  bookTitle,
+  bookAuthor,
+  bookCover,
+}) => {
+  const t = useTranslations('book');
+  const { isWatched, addWatchedBook, removeWatchedBook } =
+    useWatchedBooksStore();
+
+  const watched = isWatched(bookId);
 
   const handleToggleWatch = () => {
     if (watched) {
-      removeWatchedBook(bookId)
+      removeWatchedBook(bookId);
     } else {
       addWatchedBook({
         id: bookId,
         title: bookTitle,
         author: bookAuthor,
-        cover: bookCover
-      })
+        cover: bookCover,
+      });
     }
-  }
+  };
 
   return (
     <Button
-      color={watched ? "success" : "default"}
-      variant={watched ? "solid" : "bordered"}
-      startContent={watched ? <Eye className="w-4 h-4" /> : <EyeOff className="w-4 h-4" />}
+      color={watched ? 'success' : 'default'}
+      variant={watched ? 'solid' : 'bordered'}
+      startContent={
+        watched ? <Eye className='w-4 h-4' /> : <EyeOff className='w-4 h-4' />
+      }
       onPress={handleToggleWatch}
-      className="min-w-32"
+      className='min-w-32'
     >
       {watched ? t('watched') : t('markAsWatched')}
     </Button>
-  )
-}
+  );
+};

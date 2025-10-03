@@ -1,1 +1,1 @@
-export { BookWatchButton } from './book-watch-button.component'
+export { BookWatchButton } from './book-watch-button.component';
