@@ -1,0 +1,43 @@
+{
+  "navigation": {
+    "home": "Home",
+    "books": "Books",
+    "search": "Search",
+    "language": "Language"
+  },
+  "home": {
+    "title": "Welcome to Library",
+    "subtitle": "Discover amazing books",
+    "trendingBooks": "Trending Books",
+    "trendingBooksSubtitle": "Discover what's popular right now",
+    "refresh": "Refresh",
+    "browseCollection": "Browse Collection",
+    "discoverText": "📚 Discover curated recommendations and popular titles updated daily."
+  },
+  "book": {
+    "title": "Book Details",
+    "author": "Author",
+    "published": "Published",
+    "rating": "Rating",
+    "subjects": "Subjects",
+    "description": "Description",
+    "publisher": "Publisher",
+    "language": "Language",
+    "isbn": "ISBN",
+    "backToHome": "Back to Home",
+    "notFound": "Book not found",
+    "loading": "Loading book details...",
+    "moreSubjects": "more",
+    "watched": "Watched",
+    "markAsWatched": "Mark as Watched",
+    "comments": "Comments",
+    "leaveComment": "Leave a Comment",
+    "submitComment": "Submit Comment",
+    "noComments": "No comments yet. Be the first to share your thoughts!"
+  },
+  "common": {
+    "loading": "Loading...",
+    "error": "Something went wrong",
+    "retry": "Try again"
+  }
+}

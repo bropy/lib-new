@@ -1,0 +1,43 @@
+{
+  "navigation": {
+    "home": "Startseite",
+    "books": "Bücher",
+    "search": "Suchen",
+    "language": "Sprache"
+  },
+  "home": {
+    "title": "Willkommen in der Bibliothek",
+    "subtitle": "Entdecke großartige Bücher",
+    "trendingBooks": "Beliebte Bücher",
+    "trendingBooksSubtitle": "Entdecke, was gerade beliebt ist",
+    "refresh": "Aktualisieren",
+    "browseCollection": "Sammlung durchsuchen",
+    "discoverText": "📚 Entdecke kuratierte Empfehlungen und beliebte Titel, die täglich aktualisiert werden."
+  },
+  "book": {
+    "title": "Buchdetails",
+    "author": "Autor",
+    "published": "Veröffentlicht",
+    "rating": "Bewertung",
+    "subjects": "Themen",
+    "description": "Beschreibung",
+    "publisher": "Verlag",
+    "language": "Sprache",
+    "isbn": "ISBN",
+    "backToHome": "Zurück zur Startseite",
+    "notFound": "Buch nicht gefunden",
+    "loading": "Lade Buchdetails...",
+    "moreSubjects": "weitere",
+    "watched": "Gesehen",
+    "markAsWatched": "Als gesehen markieren",
+    "comments": "Kommentare",
+    "leaveComment": "Kommentar hinterlassen",
+    "submitComment": "Kommentar absenden",
+    "noComments": "Noch keine Kommentare. Sei der Erste, der seine Gedanken teilt!"
+  },
+  "common": {
+    "loading": "Lädt...",
+    "error": "Etwas ist schiefgelaufen",
+    "retry": "Erneut versuchen"
+  }
+}
