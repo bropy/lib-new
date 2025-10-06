@@ -1,37 +1,34 @@
-import { GrowthBook } from '@growthbook/growthbook-react';
+'use client';
 
-/**
- * GrowthBook client configuration
- */
+import { GrowthBook } from '@growthbook/growthbook-react';
+import { envClient } from '@/config/env';
+
+// component
 export const createGrowthBookClient = () => {
   const gb = new GrowthBook({
-    apiHost:
-      process.env.NEXT_PUBLIC_GROWTHBOOK_API_HOST ||
-      'https://cdn.growthbook.io',
-    clientKey: process.env.NEXT_PUBLIC_GROWTHBOOK_CLIENT_KEY || '',
+    apiHost: envClient.NEXT_PUBLIC_GROWTHBOOK_API_HOST,
+    clientKey: envClient.NEXT_PUBLIC_GROWTHBOOK_CLIENT_KEY,
     enableDevMode: process.env.NODE_ENV === 'development',
   });
 
   return gb;
 };
 
-/**
- * Initialize GrowthBook with user attributes
- */
+// component
 export const initializeGrowthBook = async (
   userId?: string,
   attributes?: Record<string, any>
 ) => {
   const gb = createGrowthBookClient();
 
-  // Set user attributes
+  // set user attributes
   gb.setAttributes({
     id: userId,
     loggedIn: !!userId,
     ...attributes,
   });
 
-  // Load features
+  // load features
   await gb.loadFeatures();
 
   return gb;

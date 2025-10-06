@@ -12,7 +12,11 @@
     "trendingBooksSubtitle": "Entdecke, was gerade beliebt ist",
     "refresh": "Aktualisieren",
     "browseCollection": "Sammlung durchsuchen",
-    "discoverText": "📚 Entdecke kuratierte Empfehlungen und beliebte Titel, die täglich aktualisiert werden."
+    "discoverText": "📚 Entdecke kuratierte Empfehlungen und beliebte Titel, die täglich aktualisiert werden.",
+    "watchedBooks": "Gesehene Bücher",
+    "watchedBooksSubtitle": "Deine Lesegeschichte",
+    "noHistoryYet": "Noch keine Geschichte",
+    "noHistoryDescription": "Bücher, die du als gesehen markierst, erscheinen hier"
   },
   "book": {
     "title": "Buchdetails",

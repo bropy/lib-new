@@ -4,12 +4,18 @@ import { FC } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@heroui/button';
 import { Card, CardBody } from '@heroui/card';
+import { useFeature } from '@growthbook/growthbook-react';
+import { TITLE_FLAG_KEY } from '@/app/shared/flags';
 
-/**
- * Hero section component displaying the main banner with title, subtitle and call-to-action
- */
+// component
 const HeroSection: FC = () => {
   const t = useTranslations('home');
+
+  const { value: showTitle } = useFeature(TITLE_FLAG_KEY);
+
+  if (!showTitle) {
+    return null;
+  }
 
   return (
     <section className='w-full bg-gradient-to-b from-background to-background/50 py-20'>

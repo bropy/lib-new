@@ -12,7 +12,11 @@
     "trendingBooksSubtitle": "Discover what's popular right now",
     "refresh": "Refresh",
     "browseCollection": "Browse Collection",
-    "discoverText": "📚 Discover curated recommendations and popular titles updated daily."
+    "discoverText": "📚 Discover curated recommendations and popular titles updated daily.",
+    "watchedBooks": "Watched Books",
+    "watchedBooksSubtitle": "Your reading history",
+    "noHistoryYet": "No history yet",
+    "noHistoryDescription": "Books you mark as watched will appear here"
   },
   "book": {
     "title": "Book Details",

@@ -11,7 +11,6 @@ import { openLibraryService } from '@/pkg/libraries/rest-api/service';
 // cache
 export const revalidate = 300; // 5 minutes
 
-// Generate static params for all locales
 export async function generateStaticParams() {
   return [{ locale: 'en' }, { locale: 'de' }];
 }
@@ -29,10 +28,8 @@ const Page: FC<Readonly<IProps>> = async props => {
 
   const clientQuery = getQueryClient();
 
-  // Fetch trending books data at build time for SSG
   const trendingBooks = await openLibraryService.getTrendingBooks(10);
 
-  // Prefetch trending books data for SSR
   await clientQuery.prefetchQuery({
     queryKey: ['trending-books'],
     queryFn: () => openLibraryService.getTrendingBooks(10),

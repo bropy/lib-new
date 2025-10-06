@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, useState, useEffect } from 'react';
+import { FC } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/routing';
 import {
@@ -10,22 +10,10 @@ import {
   Chip,
   Button,
   Divider,
-  Spinner,
+  Skeleton,
 } from '@heroui/react';
 import { ArrowLeft } from 'lucide-react';
-
-/**
- * Book data interface
- */
-interface IBookData {
-  readonly title: string;
-  readonly authors?: string[];
-  readonly description?: string | { value: string };
-  readonly cover?: string;
-  readonly publish_date?: string;
-  readonly publishers?: string[];
-  readonly subjects?: string[];
-}
+import { useBookDetails } from '@/app/shared/hooks/use-book-queries';
 
 /**
  * Props interface for SimpleBookDetailsComponent
@@ -42,77 +30,13 @@ export const SimpleBookDetailsComponent: FC<ISimpleBookDetailsProps> = ({
 }) => {
   const t = useTranslations('book');
   const router = useRouter();
-  const [book, setBook] = useState<IBookData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const fetchBookData = async () => {
-      try {
-        setLoading(true);
-        setError(null);
+  const { data: book, isLoading, error } = useBookDetails(slug);
 
-        console.log('Fetching book data for slug:', slug);
-
-        // Try to fetch from Open Library API with proper path
-        let apiUrl = `https://openlibrary.org/${slug}.json`;
-
-        // If slug doesn't start with '/', add the appropriate prefix
-        if (!slug.startsWith('/')) {
-          // Check if it's a work ID (starts with OL and ends with W)
-          if (slug.match(/^OL\d+W$/)) {
-            apiUrl = `https://openlibrary.org/works/${slug}.json`;
-          } else {
-            // Assume it's an edition ID
-            apiUrl = `https://openlibrary.org/books/${slug}.json`;
-          }
-        }
-
-        console.log('API URL:', apiUrl);
-        const response = await fetch(apiUrl);
-
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const data = await response.json();
-        console.log('Raw API data:', data);
-
-        // Transform the data to our format
-        const bookData: IBookData = {
-          title: data.title || 'Unknown Title',
-          authors:
-            data.authors?.map(
-              (author: { name?: string; key?: string }) =>
-                author.name || author.key
-            ) || [],
-          description: data.description || data.notes,
-          cover: data.covers?.[0]
-            ? `https://covers.openlibrary.org/b/id/${data.covers[0]}-L.jpg`
-            : '/placeholder-book.svg',
-          publish_date: data.publish_date || data.first_publish_date,
-          publishers: data.publishers || [],
-          subjects: data.subjects || [],
-        };
-
-        setBook(bookData);
-      } catch (err) {
-        console.error('Error fetching book:', err);
-        setError(
-          err instanceof Error ? err.message : 'Failed to fetch book data'
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchBookData();
-  }, [slug]);
-
-  if (loading) {
+  if (isLoading) {
     return (
       <div className='flex justify-center items-center min-h-[400px]'>
-        <Spinner size='lg' />
+        <Skeleton className='w-full max-w-4xl h-96 rounded-lg' />
       </div>
     );
   }
@@ -122,20 +46,8 @@ export const SimpleBookDetailsComponent: FC<ISimpleBookDetailsProps> = ({
       <div className='flex flex-col items-center justify-center min-h-[400px] space-y-4'>
         <h2 className='text-2xl font-bold text-foreground'>{t('notFound')}</h2>
         <p className='text-default-500'>
-          {error ? `Error: ${error}` : `No book data found for slug: ${slug}`}
+          Error: {error instanceof Error ? error.message : 'Unknown error'}
         </p>
-        <div className='bg-gray-100 p-4 rounded-lg max-w-md'>
-          <h3 className='font-bold mb-2'>Debug Info:</h3>
-          <p>
-            <strong>Slug:</strong> {slug}
-          </p>
-          <p>
-            <strong>Error:</strong> {error || 'None'}
-          </p>
-          <p>
-            <strong>Book Data:</strong> {book ? 'Found' : 'Not found'}
-          </p>
-        </div>
         <Button
           color='primary'
           startContent={<ArrowLeft className='w-4 h-4' />}
@@ -147,28 +59,34 @@ export const SimpleBookDetailsComponent: FC<ISimpleBookDetailsProps> = ({
     );
   }
 
-  // return
   return (
     <div className='space-y-6'>
-      <Button
-        variant='bordered'
-        startContent={<ArrowLeft className='w-4 h-4' />}
-        onPress={() => router.push('/')}
-        className='mb-4'
-      >
-        {t('backToHome')}
-      </Button>
+      <div className='flex justify-between items-center mb-4'>
+        <Button
+          variant='bordered'
+          startContent={<ArrowLeft className='w-4 h-4' />}
+          onPress={() => router.push('/')}
+        >
+          {t('backToHome')}
+        </Button>
+      </div>
 
       <Card className='w-full'>
         <CardBody className='p-6'>
           <div className='grid grid-cols-1 lg:grid-cols-3 gap-8'>
             <div className='flex justify-center lg:justify-start'>
-              <Image
-                src={book.cover || '/placeholder-book.svg'}
-                alt={book.title}
-                className='w-full max-w-sm h-auto object-cover rounded-lg shadow-lg'
-                fallbackSrc='/placeholder-book.svg'
-              />
+              <div className='relative'>
+                <Image
+                  src={
+                    book.covers?.[0]
+                      ? `https://covers.openlibrary.org/b/id/${book.covers[0]}-L.jpg`
+                      : '/placeholder-book.svg'
+                  }
+                  alt={book.title}
+                  className='w-full max-w-sm h-auto object-cover rounded-lg shadow-lg'
+                  fallbackSrc='/placeholder-book.svg'
+                />
+              </div>
             </div>
 
             <div className='lg:col-span-2 space-y-6'>
@@ -183,14 +101,17 @@ export const SimpleBookDetailsComponent: FC<ISimpleBookDetailsProps> = ({
                       {t('author')}:
                     </h3>
                     <div className='flex flex-wrap gap-2'>
-                      {book.authors.map((author: string, index: number) => (
+                      {book.authors.map((author, index) => (
                         <Chip
                           key={index}
                           variant='flat'
                           color='primary'
                           className='text-sm'
                         >
-                          {author}
+                          {author.author.key
+                            .split('/')
+                            .pop()
+                            ?.replace(/_/g, ' ')}
                         </Chip>
                       ))}
                     </div>
@@ -201,12 +122,14 @@ export const SimpleBookDetailsComponent: FC<ISimpleBookDetailsProps> = ({
               <Divider />
 
               <div className='grid grid-cols-1 md:grid-cols-2 gap-4'>
-                {book.publish_date && (
+                {book.first_publish_date && (
                   <div>
                     <h4 className='font-semibold text-foreground mb-1'>
                       {t('published')}:
                     </h4>
-                    <p className='text-default-600'>{book.publish_date}</p>
+                    <p className='text-default-600'>
+                      {book.first_publish_date}
+                    </p>
                   </div>
                 )}
 
@@ -220,6 +143,19 @@ export const SimpleBookDetailsComponent: FC<ISimpleBookDetailsProps> = ({
                     </p>
                   </div>
                 )}
+
+                {book.languages && book.languages.length > 0 && (
+                  <div>
+                    <h4 className='font-semibold text-foreground mb-1'>
+                      {t('language')}:
+                    </h4>
+                    <p className='text-default-600'>
+                      {book.languages
+                        .map(lang => lang.key.split('/').pop())
+                        .join(', ')}
+                    </p>
+                  </div>
+                )}
               </div>
 
               {book.subjects && book.subjects.length > 0 && (
@@ -228,18 +164,16 @@ export const SimpleBookDetailsComponent: FC<ISimpleBookDetailsProps> = ({
                     {t('subjects')}:
                   </h4>
                   <div className='flex flex-wrap gap-2'>
-                    {book.subjects
-                      .slice(0, 10)
-                      .map((subject: string, index: number) => (
-                        <Chip
-                          key={index}
-                          variant='dot'
-                          color='default'
-                          className='text-sm'
-                        >
-                          {subject}
-                        </Chip>
-                      ))}
+                    {book.subjects.slice(0, 10).map((subject, index) => (
+                      <Chip
+                        key={index}
+                        variant='dot'
+                        color='default'
+                        className='text-sm'
+                      >
+                        {subject}
+                      </Chip>
+                    ))}
                     {book.subjects.length > 10 && (
                       <Chip variant='flat' color='default' className='text-sm'>
                         +{book.subjects.length - 10} {t('moreSubjects')}
@@ -257,8 +191,7 @@ export const SimpleBookDetailsComponent: FC<ISimpleBookDetailsProps> = ({
                   <div className='prose prose-sm max-w-none text-default-600'>
                     {typeof book.description === 'string'
                       ? book.description
-                      : (book.description as { value: string })?.value ||
-                        String(book.description)}
+                      : book.description.value}
                   </div>
                 </div>
               )}

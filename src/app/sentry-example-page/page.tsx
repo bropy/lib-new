@@ -1,85 +1,213 @@
-"use client";
+'use client';
 
-import Head from "next/head";
-import * as Sentry from "@sentry/nextjs";
-import { useState, useEffect } from "react";
+import Head from 'next/head';
+import * as Sentry from '@sentry/nextjs';
+import { useState, useEffect } from 'react';
+import {
+  trackEvent,
+  identifyUser,
+  setUserProperties,
+  getMixpanelInstance,
+} from '@/pkg/libraries/analytics';
 
 class SentryExampleFrontendError extends Error {
   constructor(message: string | undefined) {
     super(message);
-    this.name = "SentryExampleFrontendError";
+    this.name = 'SentryExampleFrontendError';
   }
 }
 
 export default function Page() {
   const [hasSentError, setHasSentError] = useState(false);
   const [isConnected, setIsConnected] = useState(true);
-  
+  const [mixpanelStatus, setMixpanelStatus] = useState<string>('Checking...');
+
   useEffect(() => {
     async function checkConnectivity() {
       const result = await Sentry.diagnoseSdkConnectivity();
       setIsConnected(result !== 'sentry-unreachable');
     }
     checkConnectivity();
+
+    // Check Mixpanel status
+    const mp = getMixpanelInstance();
+    if (mp) {
+      setMixpanelStatus('✅ Mixpanel initialized successfully');
+    } else {
+      setMixpanelStatus('❌ Mixpanel not initialized - check your token');
+    }
   }, []);
 
   return (
     <div>
       <Head>
         <title>sentry-example-page</title>
-        <meta name="description" content="Test Sentry for your Next.js app!" />
+        <meta name='description' content='Test Sentry for your Next.js app!' />
       </Head>
 
       <main>
-        <div className="flex-spacer" />
-        <svg height="40" width="40" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M21.85 2.995a3.698 3.698 0 0 1 1.353 1.354l16.303 28.278a3.703 3.703 0 0 1-1.354 5.053 3.694 3.694 0 0 1-1.848.496h-3.828a31.149 31.149 0 0 0 0-3.09h3.815a.61.61 0 0 0 .537-.917L20.523 5.893a.61.61 0 0 0-1.057 0l-3.739 6.494a28.948 28.948 0 0 1 9.63 10.453 28.988 28.988 0 0 1 3.499 13.78v1.542h-9.852v-1.544a19.106 19.106 0 0 0-2.182-8.85 19.08 19.08 0 0 0-6.032-6.829l-1.85 3.208a15.377 15.377 0 0 1 6.382 12.484v1.542H3.696A3.694 3.694 0 0 1 0 34.473c0-.648.17-1.286.494-1.849l2.33-4.074a8.562 8.562 0 0 1 2.689 1.536L3.158 34.17a.611.611 0 0 0 .538.917h8.448a12.481 12.481 0 0 0-6.037-9.09l-1.344-.772 4.908-8.545 1.344.77a22.16 22.16 0 0 1 7.705 7.444 22.193 22.193 0 0 1 3.316 10.193h3.699a25.892 25.892 0 0 0-3.811-12.033 25.856 25.856 0 0 0-9.046-8.796l-1.344-.772 5.269-9.136a3.698 3.698 0 0 1 3.2-1.849c.648 0 1.285.17 1.847.495Z" fill="currentcolor"/>
+        <div className='flex-spacer' />
+        <svg
+          height='40'
+          width='40'
+          fill='none'
+          xmlns='http://www.w3.org/2000/svg'
+        >
+          <path
+            d='M21.85 2.995a3.698 3.698 0 0 1 1.353 1.354l16.303 28.278a3.703 3.703 0 0 1-1.354 5.053 3.694 3.694 0 0 1-1.848.496h-3.828a31.149 31.149 0 0 0 0-3.09h3.815a.61.61 0 0 0 .537-.917L20.523 5.893a.61.61 0 0 0-1.057 0l-3.739 6.494a28.948 28.948 0 0 1 9.63 10.453 28.988 28.988 0 0 1 3.499 13.78v1.542h-9.852v-1.544a19.106 19.106 0 0 0-2.182-8.85 19.08 19.08 0 0 0-6.032-6.829l-1.85 3.208a15.377 15.377 0 0 1 6.382 12.484v1.542H3.696A3.694 3.694 0 0 1 0 34.473c0-.648.17-1.286.494-1.849l2.33-4.074a8.562 8.562 0 0 1 2.689 1.536L3.158 34.17a.611.611 0 0 0 .538.917h8.448a12.481 12.481 0 0 0-6.037-9.09l-1.344-.772 4.908-8.545 1.344.77a22.16 22.16 0 0 1 7.705 7.444 22.193 22.193 0 0 1 3.316 10.193h3.699a25.892 25.892 0 0 0-3.811-12.033 25.856 25.856 0 0 0-9.046-8.796l-1.344-.772 5.269-9.136a3.698 3.698 0 0 1 3.2-1.849c.648 0 1.285.17 1.847.495Z'
+            fill='currentcolor'
+          />
         </svg>
-        <h1>
-          sentry-example-page
-        </h1>
+        <h1>sentry-example-page</h1>
 
-        <p className="description">
-          Click the button below, and view the sample error on the Sentry <a target="_blank" href="https://bohdan-ci.sentry.io/issues/?project=4510126223523920">Issues Page</a>.
-          For more details about setting up Sentry, <a target="_blank"
-           href="https://docs.sentry.io/platforms/javascript/guides/nextjs/">read our docs</a>.
+        <p className='description'>
+          Click the button below, and view the sample error on the Sentry{' '}
+          <a
+            target='_blank'
+            href='https://bohdan-ci.sentry.io/issues/?project=4510126223523920'
+          >
+            Issues Page
+          </a>
+          . For more details about setting up Sentry,{' '}
+          <a
+            target='_blank'
+            href='https://docs.sentry.io/platforms/javascript/guides/nextjs/'
+          >
+            read our docs
+          </a>
+          .
         </p>
 
         <button
-          type="button"
+          type='button'
           onClick={async () => {
-            await Sentry.startSpan({
-              name: 'Example Frontend/Backend Span',
-              op: 'test'
-            }, async () => {
-              const res = await fetch("/api/sentry-example-api");
-              if (!res.ok) {
-                setHasSentError(true);
+            await Sentry.startSpan(
+              {
+                name: 'Example Frontend/Backend Span',
+                op: 'test',
+              },
+              async () => {
+                const res = await fetch('/api/sentry-example-api');
+                if (!res.ok) {
+                  setHasSentError(true);
+                }
               }
-            });
-            throw new SentryExampleFrontendError("This error is raised on the frontend of the example page.");
+            );
+            throw new SentryExampleFrontendError(
+              'This error is raised on the frontend of the example page.'
+            );
           }}
           disabled={!isConnected}
         >
-          <span>
-            Throw Sample Error
-          </span>
+          <span>Throw Sample Error</span>
         </button>
 
         {hasSentError ? (
-          <p className="success">
-            Error sent to Sentry.
-          </p>
+          <p className='success'>Error sent to Sentry.</p>
         ) : !isConnected ? (
-          <div className="connectivity-error">
-            <p>It looks like network requests to Sentry are being blocked, which will prevent errors from being captured. Try disabling your ad-blocker to complete the test.</p>
+          <div className='connectivity-error'>
+            <p>
+              It looks like network requests to Sentry are being blocked, which
+              will prevent errors from being captured. Try disabling your
+              ad-blocker to complete the test.
+            </p>
           </div>
         ) : (
-          <div className="success_placeholder" />
+          <div className='success_placeholder' />
         )}
 
-        <div className="flex-spacer" />
-      
+        <div
+          style={{
+            marginTop: '40px',
+            padding: '20px',
+            border: '1px solid #ccc',
+            borderRadius: '8px',
+          }}
+        >
+          <h2>Mixpanel Integration Test</h2>
+          <p>Status: {mixpanelStatus}</p>
+
+          <div
+            style={{
+              marginTop: '20px',
+              display: 'flex',
+              gap: '10px',
+              flexWrap: 'wrap',
+            }}
+          >
+            <button
+              type='button'
+              onClick={() => {
+                trackEvent('Test Event', {
+                  test_property: 'test_value',
+                  timestamp: new Date().toISOString(),
+                  page: 'sentry-example-page',
+                });
+                alert('Test event tracked! Check console for confirmation.');
+              }}
+              style={{
+                padding: '10px 20px',
+                backgroundColor: '#007bff',
+                color: 'white',
+                border: 'none',
+                borderRadius: '4px',
+                cursor: 'pointer',
+              }}
+            >
+              Track Test Event
+            </button>
+
+            <button
+              type='button'
+              onClick={() => {
+                identifyUser('test-user-123', {
+                  name: 'Test User',
+                  email: 'test@example.com',
+                  plan: 'premium',
+                });
+                alert('User identified! Check console for confirmation.');
+              }}
+              style={{
+                padding: '10px 20px',
+                backgroundColor: '#28a745',
+                color: 'white',
+                border: 'none',
+                borderRadius: '4px',
+                cursor: 'pointer',
+              }}
+            >
+              Identify Test User
+            </button>
+
+            <button
+              type='button'
+              onClick={() => {
+                setUserProperties({
+                  last_test: new Date().toISOString(),
+                  test_count: Math.floor(Math.random() * 100),
+                });
+                alert('User properties set! Check console for confirmation.');
+              }}
+              style={{
+                padding: '10px 20px',
+                backgroundColor: '#ffc107',
+                color: 'black',
+                border: 'none',
+                borderRadius: '4px',
+                cursor: 'pointer',
+              }}
+            >
+              Set User Properties
+            </button>
+          </div>
+
+          <p style={{ marginTop: '20px', fontSize: '14px', color: '#666' }}>
+            Check your browser console for Mixpanel logs and your Mixpanel
+            dashboard for events.
+          </p>
+        </div>
+
+        <div className='flex-spacer' />
       </main>
 
       <style>{`

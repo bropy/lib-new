@@ -50,7 +50,6 @@ export const useWatchedBooksStore = create<WatchedBooksState>()(
     }),
     {
       name: 'watched-books-storage',
-      // Only persist the essential data
       partialize: state => ({ watchedBooks: state.watchedBooks }),
     }
   )

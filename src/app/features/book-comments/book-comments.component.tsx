@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, useState, useEffect, useCallback } from 'react';
+import { FC, useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslations } from 'next-intl';
 import {
@@ -23,7 +23,7 @@ import { Rating } from '@/app/shared/ui/rating';
 import { useUserStore } from '@/app/shared/store/user.store';
 
 // interface
-interface IBookCommentsProps {
+interface IProps {
   readonly bookId: string;
 }
 
@@ -35,7 +35,8 @@ interface ICommentFormData {
 }
 
 // component
-export const BookComments: FC<IBookCommentsProps> = ({ bookId }) => {
+export const BookComments: FC<IProps> = (props: IProps) => {
+  const { bookId } = props;
   const t = useTranslations('book');
   const { user, setUser, isLoggedIn } = useUserStore();
   const [comments, setComments] = useState<Comment[]>([]);
@@ -61,31 +62,31 @@ export const BookComments: FC<IBookCommentsProps> = ({ bookId }) => {
 
   const watchedRating = watch('rating');
 
-  const loadComments = useCallback(async () => {
-    try {
-      setLoading(true);
-      const { data, error } = await supabase
-        .from('comments')
-        .select('*')
-        .eq('book_id', bookId)
-        .order('created_at', { ascending: false });
-
-      if (error) {
-        console.error('Error loading comments:', error);
-        return;
-      }
-
-      setComments(data || []);
-    } catch (error) {
-      console.error('Error loading comments:', error);
-    } finally {
-      setLoading(false);
-    }
-  }, [bookId]);
-
   useEffect(() => {
+    const loadComments = async () => {
+      try {
+        setLoading(true);
+        const { data, error } = await supabase
+          .from('comments')
+          .select('*')
+          .eq('book_id', bookId)
+          .order('created_at', { ascending: false });
+
+        if (error) {
+          console.error('Error loading comments:', error);
+          return;
+        }
+
+        setComments(data || []);
+      } catch (error) {
+        console.error('Error loading comments:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
     loadComments();
-  }, [loadComments]);
+  }, [bookId]);
 
   useEffect(() => {
     if (user) {
@@ -142,7 +143,15 @@ export const BookComments: FC<IBookCommentsProps> = ({ bookId }) => {
         rating: 0,
       });
 
-      await loadComments();
+      const { data: updatedComments, error: reloadError } = await supabase
+        .from('comments')
+        .select('*')
+        .eq('book_id', bookId)
+        .order('created_at', { ascending: false });
+
+      if (!reloadError && updatedComments) {
+        setComments(updatedComments);
+      }
 
       alert('Comment submitted successfully!');
     } catch (error) {
@@ -199,6 +208,7 @@ export const BookComments: FC<IBookCommentsProps> = ({ bookId }) => {
                   isRequired
                 />
               </div>
+              
               <div>
                 <Input
                   label='Your Email'
@@ -222,6 +232,7 @@ export const BookComments: FC<IBookCommentsProps> = ({ bookId }) => {
               <label className='text-sm font-medium mb-2 block'>
                 {t('rating')} (Optional)
               </label>
+              
               <Rating
                 value={watchedRating}
                 onChange={value => setValue('rating', value)}

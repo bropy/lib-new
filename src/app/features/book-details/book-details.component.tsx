@@ -1,7 +1,6 @@
 'use client';
 
-import { FC } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { FC, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/routing';
 import {
@@ -13,89 +12,38 @@ import {
   Divider,
   Skeleton,
 } from '@heroui/react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, RefreshCw } from 'lucide-react';
 import { openLibraryService } from '@/pkg/libraries/rest-api/service';
 import { BookWatchButton } from '@/app/features/book-watch-button';
 import { BookComments } from '@/app/features/book-comments';
+import { trackEvent } from '@/pkg/libraries/analytics';
+import { useBookDetails } from '@/app/shared/hooks/use-book-queries';
+import { BookData } from '@/pkg/libraries/rest-api/service';
 
 // interface
-interface IBookDetailsProps {
+interface IProps {
   readonly slug: string;
-  readonly initialData?: {
-    key: string;
-    title: string;
-    authors?: Array<{ author: { key: string } }>;
-    description?: string | { value: string };
-    subjects?: string[];
-    covers?: number[];
-    first_publish_date?: string;
-    publishers?: string[];
-    languages?: Array<{ key: string }>;
-    type?: { key: string };
-  };
+  readonly initialData?: BookData;
 }
 
-const QUERY_KEYS = {
-  bookDetails: (slug: string) => ['book-details', slug] as const,
-};
-
 // component
-export const BookDetailsComponent: FC<IBookDetailsProps> = ({
-  slug,
-  initialData,
-}) => {
+export const BookDetailsComponent: FC<IProps> = ({ slug, initialData }) => {
   const t = useTranslations('book');
   const router = useRouter();
+
+  useEffect(() => {
+    trackEvent('Book Details Viewed', {
+      book_slug: slug,
+      has_initial_data: !!initialData,
+    });
+  }, [slug, initialData]);
 
   const {
     data: book,
     isLoading,
     error,
-  } = useQuery({
-    queryKey: QUERY_KEYS.bookDetails(slug),
-    queryFn: async () => {
-      if (initialData) {
-        console.log('Using initial data from SSR');
-        return initialData;
-      }
-
-      console.log('Client-side fetching book details for slug:', slug);
-
-      try {
-        const editionDetails = await openLibraryService.getEditionDetails(slug);
-        console.log('Edition details:', editionDetails);
-
-        if (editionDetails) {
-          return {
-            key: editionDetails.key,
-            title: editionDetails.title,
-            authors: editionDetails.authors?.map((author: { key: string }) => ({
-              author: { key: author.key },
-            })),
-            description: editionDetails.description,
-            subjects: editionDetails.subjects,
-            covers: editionDetails.covers,
-            first_publish_date: editionDetails.publish_date,
-            publishers: editionDetails.publishers,
-            languages: editionDetails.languages?.map((lang: string) => ({
-              key: lang,
-            })),
-            type: { key: '/type/edition' },
-          };
-        }
-
-        const workDetails = await openLibraryService.getWorkDetails(slug);
-        console.log('Work details:', workDetails);
-        return workDetails;
-      } catch (err) {
-        console.error('Error in queryFn:', err);
-        throw err;
-      }
-    },
-    initialData: initialData,
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 10 * 60 * 1000, // 10 minutes
-  });
+    refetch,
+  } = useBookDetails(slug, initialData);
 
   // return
   if (isLoading) {
@@ -111,19 +59,28 @@ export const BookDetailsComponent: FC<IBookDetailsProps> = ({
         <p className='text-default-500'>
           Error: {error instanceof Error ? error.message : 'Unknown error'}
         </p>
-        <Button
-          color='primary'
-          startContent={<ArrowLeft className='w-4 h-4' />}
-          onPress={() => router.push('/')}
-        >
-          {t('backToHome')}
-        </Button>
+        <div className='flex gap-4'>
+          <Button
+            color='primary'
+            variant='bordered'
+            startContent={<RefreshCw className='w-4 h-4' />}
+            onPress={() => refetch()}
+          >
+            Retry
+          </Button>
+          <Button
+            color='primary'
+            startContent={<ArrowLeft className='w-4 h-4' />}
+            onPress={() => router.push('/')}
+          >
+            {t('backToHome')}
+          </Button>
+        </div>
       </div>
     );
   }
 
   if (!book) {
-    // return
     return (
       <div className='flex flex-col items-center justify-center min-h-[400px] space-y-4'>
         <h2 className='text-2xl font-bold text-foreground'>{t('notFound')}</h2>
@@ -140,13 +97,23 @@ export const BookDetailsComponent: FC<IBookDetailsProps> = ({
             <strong>Error:</strong> {error ? String(error) : 'None'}
           </p>
         </div>
-        <Button
-          color='primary'
-          startContent={<ArrowLeft className='w-4 h-4' />}
-          onPress={() => router.push('/')}
-        >
-          {t('backToHome')}
-        </Button>
+        <div className='flex gap-4'>
+          <Button
+            color='primary'
+            variant='bordered'
+            startContent={<RefreshCw className='w-4 h-4' />}
+            onPress={() => refetch()}
+          >
+            Retry
+          </Button>
+          <Button
+            color='primary'
+            startContent={<ArrowLeft className='w-4 h-4' />}
+            onPress={() => router.push('/')}
+          >
+            {t('backToHome')}
+          </Button>
+        </div>
       </div>
     );
   }
@@ -155,13 +122,29 @@ export const BookDetailsComponent: FC<IBookDetailsProps> = ({
   return (
     <div className='space-y-6'>
       <div className='flex justify-between items-center mb-4'>
-        <Button
-          variant='bordered'
-          startContent={<ArrowLeft className='w-4 h-4' />}
-          onPress={() => router.push('/')}
-        >
-          {t('backToHome')}
-        </Button>
+        <div className='flex gap-2'>
+          <Button
+            variant='bordered'
+            startContent={<ArrowLeft className='w-4 h-4' />}
+            onPress={() => {
+              trackEvent('Back to Home Clicked', {
+                from_page: 'book_details',
+                book_slug: slug,
+              });
+              router.push('/');
+            }}
+          >
+            {t('backToHome')}
+          </Button>
+          <Button
+            variant='light'
+            startContent={<RefreshCw className='w-4 h-4' />}
+            onPress={() => refetch()}
+            size='sm'
+          >
+            Refresh
+          </Button>
+        </div>
 
         <BookWatchButton
           bookId={slug}
