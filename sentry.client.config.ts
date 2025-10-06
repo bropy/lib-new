@@ -9,7 +9,7 @@ Sentry.init({
   // Setting this option to true will print useful information to the console while you're setting up Sentry.
   debug: false,
   
-  replOnError: process.env.NODE_ENV === 'development',
+  replaysOnErrorSampleRate: process.env.NODE_ENV === 'development' ? 1.0 : 0.0,
   
   // Set sample rate for profiling
   profilesSampleRate: 1.0,

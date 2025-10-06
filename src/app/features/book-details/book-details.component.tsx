@@ -20,6 +20,7 @@ import { BookComments } from '@/app/features/book-comments';
 import { trackEvent } from '@/pkg/libraries/analytics';
 import { useBookDetails } from '@/app/shared/hooks/use-book-queries';
 import { BookData } from '@/pkg/libraries/rest-api/service';
+import { ContainerComponent } from '../../shared/ui/container';
 
 // interface
 interface IProps {
@@ -55,7 +56,6 @@ export const BookDetailsComponent: FC<IProps> = ({ slug, initialData }) => {
   if (error) {
     console.error('Error loading book:', error);
 
-    // Track book loading error with Sentry
     Sentry.captureException(error, {
       tags: {
         component: 'BookDetails',
@@ -70,6 +70,7 @@ export const BookDetailsComponent: FC<IProps> = ({ slug, initialData }) => {
     });
 
     return (
+      <ContainerComponent>
       <div className='flex flex-col items-center justify-center min-h-[400px] space-y-4'>
         <h2 className='text-2xl font-bold text-foreground'>{t('notFound')}</h2>
         <p className='text-default-500'>
@@ -108,7 +109,9 @@ export const BookDetailsComponent: FC<IProps> = ({ slug, initialData }) => {
             {t('backToHome')}
           </Button>
         </div>
-      </div>
+        </div>
+      </ContainerComponent>
+      
     );
   }
 
@@ -184,6 +187,7 @@ export const BookDetailsComponent: FC<IProps> = ({ slug, initialData }) => {
 
   // return
   return (
+    <ContainerComponent>
     <div className='space-y-6'>
       <div className='flex justify-between items-center mb-4'>
         <div className='flex gap-2'>
@@ -367,6 +371,7 @@ export const BookDetailsComponent: FC<IProps> = ({ slug, initialData }) => {
         <BookComments bookId={slug} />
       </div>
     </div>
+    </ContainerComponent>
   );
 };
 
