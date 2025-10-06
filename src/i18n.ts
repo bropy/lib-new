@@ -1,10 +1,10 @@
 import { getRequestConfig } from 'next-intl/server';
+import { locales } from './config/translations/config';
+import { notFound } from 'next/navigation';
 import { routing } from './i18n/routing';
 
 export default getRequestConfig(async ({ locale }) => {
-  // Validate that the incoming `locale` parameter is valid
   if (!routing.locales.includes(locale as (typeof routing.locales)[number])) {
-    // Return default locale if invalid
     locale = routing.defaultLocale;
   }
 
