@@ -1,6 +1,5 @@
 import { OpenLibraryFetcher } from '../fetcher/rest-api.fetcher';
 
-// Types for Open Library API responses
 export interface OpenLibraryBook {
   key: string;
   title: string;
@@ -46,9 +45,21 @@ export interface OpenLibraryWorkDetails {
   };
 }
 
-// Service functions
+export interface OpenLibraryEditionDetails {
+  key: string;
+  title: string;
+  works?: Array<{ key: string }>;
+  authors?: Array<{ key: string }>;
+  description?: string | { value: string };
+  subjects?: string[];
+  covers?: number[];
+  publish_date?: string;
+  publishers?: string[];
+  languages?: Array<{ key: string }>;
+  type?: { key: string };
+}
+
 export const openLibraryService = {
-  // Search for books
   async searchBooks(
     query: string,
     limit: number = 10
@@ -70,10 +81,8 @@ export const openLibraryService = {
     }
   },
 
-  // Get trending/popular books
   async getTrendingBooks(limit: number = 10): Promise<OpenLibraryBook[]> {
     try {
-      // Use search for popular books instead of trending API
       const popularQueries = [
         'subject:fiction',
         'subject:romance',
@@ -87,12 +96,10 @@ export const openLibraryService = {
       return this.searchBooks(randomQuery, limit);
     } catch (error) {
       console.error('Error fetching trending books:', error);
-      // Fallback to search for popular books
       return this.searchBooks('subject:fiction', limit);
     }
   },
 
-  // Get work details by work ID
   async getWorkDetails(workId: string): Promise<OpenLibraryWorkDetails | null> {
     try {
       const response = await OpenLibraryFetcher.get(
@@ -105,20 +112,16 @@ export const openLibraryService = {
     }
   },
 
-  // Get book cover URL
   getCoverUrl(coverId: number, size: 'S' | 'M' | 'L' = 'M'): string {
     return `https://covers.openlibrary.org/b/id/${coverId}-${size}.jpg`;
   },
 
-  // Get book by work ID with full details
   async getBookByWorkId(
     workId: string
   ): Promise<OpenLibraryWorkDetails | null> {
     try {
-      // First try to get work details directly
       let workDetails = await this.getWorkDetails(workId);
 
-      // If that fails, it might be an edition ID, so try to get the work from the edition
       if (!workDetails) {
         console.log('Work ID not found, trying as edition ID:', workId);
         const editionDetails = await this.getEditionDetails(workId);
@@ -140,10 +143,13 @@ export const openLibraryService = {
     }
   },
 
-  // Get edition details by edition ID
-  async getEditionDetails(editionId: string): Promise<any> {
+  async getEditionDetails(
+    editionId: string
+  ): Promise<OpenLibraryEditionDetails | null> {
     try {
-      const response = await OpenLibraryFetcher.get(`${editionId}.json`).json();
+      const response = await OpenLibraryFetcher.get(
+        `${editionId}.json`
+      ).json<OpenLibraryEditionDetails>();
       return response;
     } catch (error) {
       console.error('Error fetching edition details:', error);
@@ -151,7 +157,6 @@ export const openLibraryService = {
     }
   },
 
-  // Get book by ISBN
   async getBookByIsbn(isbn: string): Promise<OpenLibraryBook | null> {
     try {
       const response = await OpenLibraryFetcher.get('search.json', {
