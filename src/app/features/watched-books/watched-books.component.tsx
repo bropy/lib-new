@@ -3,113 +3,115 @@
 import { FC } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/routing';
-import {
-  Card,
-  CardBody,
-  CardHeader,
-  Image,
-  Button,
-  Divider,
-} from '@heroui/react';
-import { EyeOff, ExternalLink } from 'lucide-react';
+import { Card, CardBody, CardHeader, Image, Button } from '@heroui/react';
+import { EyeOff } from 'lucide-react';
 import { useWatchedBooksStore } from '@/app/shared/store/watched-books.store';
 
 // component
 export const WatchedBooksComponent: FC = () => {
   const t = useTranslations('home');
   const router = useRouter();
-  const { getWatchedBooks, removeWatchedBook } = useWatchedBooksStore();
+  const { books, removeBook } = useWatchedBooksStore();
 
-  const watchedBooks = getWatchedBooks();
+  const watchedBooks = books.sort(
+    (a, b) => new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime()
+  );
 
   const handleBookClick = (bookId: string) => {
     router.push(`/book/${bookId}`);
   };
 
-  const handleRemoveBook = (bookId: string, e: any) => {
-    e.stopPropagation();
-    removeWatchedBook(bookId);
+  const handleRemoveBook = (bookId: string, e: unknown) => {
+    const event = e as { stopPropagation: () => void };
+    event.stopPropagation();
+    removeBook(bookId);
   };
 
   if (watchedBooks.length === 0) {
     return (
-      <div className='space-y-6'>
+      <div className='space-y-8'>
         <div className='flex justify-between items-center'>
-          <div>
-            <h2 className='text-3xl font-bold text-foreground'>
+          <div className='space-y-2'>
+            <h2 className='text-4xl font-light text-pastel-text-teal tracking-wide'>
               {t('watchedBooks')}
             </h2>
-            <p className='text-default-500 mt-1'>{t('watchedBooksSubtitle')}</p>
+            <p className='text-pastel-text-blue/70 text-lg font-light'>
+              {t('watchedBooksSubtitle')}
+            </p>
           </div>
         </div>
 
-        <Divider />
+        <div className='h-px bg-gradient-to-r from-transparent via-pastel-teal to-transparent'></div>
 
-        <Card>
-          <CardBody className='text-center py-12'>
-            <EyeOff className='w-16 h-16 text-default-300 mx-auto mb-4' />
-            <h3 className='text-xl font-semibold text-foreground mb-2'>
+        <Card className='bg-gradient-to-br from-pastel-teal/20 to-pastel-cyan/20 border-0 backdrop-blur-sm'>
+          <CardBody className='text-center py-16'>
+            <EyeOff className='w-20 h-20 text-pastel-text-teal/60 mx-auto mb-6' />
+            <h3 className='text-2xl font-light text-pastel-text-teal mb-3'>
               {t('noHistoryYet')}
             </h3>
-            <p className='text-default-500'>{t('noHistoryDescription')}</p>
+            <p className='text-pastel-text-blue/70 text-lg font-light max-w-md mx-auto leading-relaxed'>
+              {t('noHistoryDescription')}
+            </p>
           </CardBody>
         </Card>
       </div>
     );
   }
 
-  // return
   return (
-    <div className='space-y-6'>
+    <div className='space-y-8'>
       <div className='flex justify-between items-center'>
-        <div>
-          <h2 className='text-3xl font-bold text-foreground'>
+        <div className='space-y-2'>
+          <h2 className='text-4xl font-light text-pastel-text-teal tracking-wide'>
             {t('watchedBooks')} ({watchedBooks.length})
           </h2>
-          <p className='text-default-500 mt-1'>{t('watchedBooksSubtitle')}</p>
+          <p className='text-pastel-text-blue/70 text-lg font-light'>
+            {t('watchedBooksSubtitle')}
+          </p>
         </div>
       </div>
 
-      <Divider />
+      <div className='h-px bg-gradient-to-r from-transparent via-pastel-teal to-transparent'></div>
 
-      <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6'>
+      <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8'>
         {watchedBooks.map(book => (
           <Card
             key={book.id}
-            className='w-full h-full hover:scale-105 transition-transform duration-200 cursor-pointer'
+            className='w-full h-full hover:scale-105 transition-all duration-300 cursor-pointer bg-pastel-teal/30 border-0 backdrop-blur-sm'
             isPressable
-            shadow='sm'
             onPress={() => handleBookClick(book.id)}
           >
-            <CardHeader className='p-0 overflow-hidden'>
+            <CardHeader className='p-0 overflow-hidden rounded-t-xl'>
               <Image
                 src={book.cover || '/placeholder-book.svg'}
                 alt={book.title}
                 className='w-full h-48 object-cover'
                 fallbackSrc='/placeholder-book.svg'
-                radius='lg'
+                radius='none'
               />
             </CardHeader>
-            <CardBody className='p-4 space-y-3'>
-              <div>
-                <h3 className='font-bold text-lg line-clamp-2 mb-1 text-foreground'>
+            <CardBody className='p-6 space-y-4 bg-gradient-to-b from-pastel-teal/20 to-pastel-cyan/20'>
+              <div className='space-y-2'>
+                <h3 className='font-medium text-lg line-clamp-2 text-pastel-text-teal leading-relaxed'>
                   {book.title}
                 </h3>
                 {book.author && (
-                  <p className='text-sm text-default-600'>by {book.author}</p>
+                  <p className='text-sm text-pastel-text-blue/80 font-light'>
+                    by {book.author}
+                  </p>
                 )}
               </div>
 
               <div className='flex justify-between items-center'>
-                <span className='text-xs text-default-500'>
+                <span className='text-xs text-pastel-text-blue/60 font-light'>
                   {new Date(book.watchedAt).toLocaleDateString()}
                 </span>
                 <Button
                   size='sm'
-                  variant='light'
-                  color='danger'
+                  variant='flat'
+                  className='bg-pastel-rose text-pastel-text-rose hover:bg-pastel-rose/80 transition-all duration-300 font-medium px-4 py-2 rounded-full'
                   startContent={<EyeOff className='w-3 h-3' />}
-                  onPress={e => handleRemoveBook(book.id, e as any)}
+                  onPress={e => handleRemoveBook(book.id, e)}
                 >
                   Remove
                 </Button>

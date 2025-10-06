@@ -14,31 +14,25 @@ import {
   Avatar,
 } from '@heroui/react';
 import { Send, Star } from 'lucide-react';
-import {
-  supabase,
-  type Comment,
-  type CommentInsert,
-} from '@/pkg/libraries/supabase';
+import * as Sentry from '@sentry/nextjs';
+import { type Comment } from '@/pkg/libraries/supabase';
 import { Rating } from '@/app/shared/ui/rating';
-import { useUserStore } from '@/app/shared/store/user.store';
+import {
+  commentService,
+  userService,
+  type CommentFormData,
+} from '@/pkg/libraries/services';
 
 // interface
 interface IProps {
   readonly bookId: string;
 }
 
-interface ICommentFormData {
-  readonly userName: string;
-  readonly userEmail: string;
-  readonly content: string;
-  readonly rating: number;
-}
-
 // component
 export const BookComments: FC<IProps> = (props: IProps) => {
   const { bookId } = props;
   const t = useTranslations('book');
-  const { user, setUser, isLoggedIn } = useUserStore();
+  const user = userService.getUser();
   const [comments, setComments] = useState<Comment[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -50,7 +44,7 @@ export const BookComments: FC<IProps> = (props: IProps) => {
     setValue,
     watch,
     formState: { errors, isValid },
-  } = useForm<ICommentFormData>({
+  } = useForm<CommentFormData>({
     defaultValues: {
       userName: user?.name || '',
       userEmail: user?.email || '',
@@ -66,18 +60,8 @@ export const BookComments: FC<IProps> = (props: IProps) => {
     const loadComments = async () => {
       try {
         setLoading(true);
-        const { data, error } = await supabase
-          .from('comments')
-          .select('*')
-          .eq('book_id', bookId)
-          .order('created_at', { ascending: false });
-
-        if (error) {
-          console.error('Error loading comments:', error);
-          return;
-        }
-
-        setComments(data || []);
+        const comments = await commentService.loadComments(bookId);
+        setComments(comments);
       } catch (error) {
         console.error('Error loading comments:', error);
       } finally {
@@ -95,12 +79,18 @@ export const BookComments: FC<IProps> = (props: IProps) => {
     }
   }, [user, setValue]);
 
-  const onSubmit = async (data: ICommentFormData) => {
+  const onSubmit = async (data: CommentFormData) => {
     try {
       setSubmitting(true);
 
-      if (!isLoggedIn()) {
-        setUser({
+      Sentry.setUser({
+        id: user?.email || data.userEmail.trim(),
+        email: data.userEmail.trim(),
+        username: data.userName.trim(),
+      });
+
+      if (!userService.isLoggedIn()) {
+        userService.setUser({
           name: data.userName.trim(),
           email: data.userEmail.trim(),
         });
@@ -110,31 +100,14 @@ export const BookComments: FC<IProps> = (props: IProps) => {
           (user.name !== data.userName.trim() ||
             user.email !== data.userEmail.trim())
         ) {
-          useUserStore.getState().updateUser({
+          userService.updateUser({
             name: data.userName.trim(),
             email: data.userEmail.trim(),
           });
         }
       }
 
-      const newComment: CommentInsert = {
-        book_id: bookId,
-        user_name: data.userName.trim(),
-        user_email: data.userEmail.trim(),
-        content: data.content.trim(),
-        rating: data.rating > 0 ? data.rating : undefined,
-      };
-
-      const { error } = await supabase
-        .from('comments')
-        .insert([newComment])
-        .select();
-
-      if (error) {
-        console.error('Error submitting comment:', error);
-        alert('Failed to submit comment. Please try again.');
-        return;
-      }
+      await commentService.submitComment(bookId, data);
 
       reset({
         userName: user?.name || '',
@@ -143,15 +116,20 @@ export const BookComments: FC<IProps> = (props: IProps) => {
         rating: 0,
       });
 
-      const { data: updatedComments, error: reloadError } = await supabase
-        .from('comments')
-        .select('*')
-        .eq('book_id', bookId)
-        .order('created_at', { ascending: false });
+      const updatedComments = await commentService.reloadComments(bookId);
+      setComments(updatedComments);
 
-      if (!reloadError && updatedComments) {
-        setComments(updatedComments);
-      }
+      Sentry.addBreadcrumb({
+        message: 'Comment submission completed successfully',
+        category: 'comment',
+        data: {
+          bookId,
+          userEmail: data.userEmail.trim(),
+          contentLength: data.content.trim().length,
+          hasRating: data.rating > 0,
+        },
+        level: 'info',
+      });
 
       alert('Comment submitted successfully!');
     } catch (error) {
@@ -208,7 +186,7 @@ export const BookComments: FC<IProps> = (props: IProps) => {
                   isRequired
                 />
               </div>
-              
+
               <div>
                 <Input
                   label='Your Email'
@@ -232,7 +210,7 @@ export const BookComments: FC<IProps> = (props: IProps) => {
               <label className='text-sm font-medium mb-2 block'>
                 {t('rating')} (Optional)
               </label>
-              
+
               <Rating
                 value={watchedRating}
                 onChange={value => setValue('rating', value)}

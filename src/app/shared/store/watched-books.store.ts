@@ -1,56 +1,54 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
 
-interface WatchedBook {
+export interface WatchedBook {
   id: string;
   title: string;
   author?: string;
   cover?: string;
-  watchedAt: Date;
+  watchedAt: string;
 }
 
 interface WatchedBooksState {
-  watchedBooks: WatchedBook[];
-  addWatchedBook: (book: Omit<WatchedBook, 'watchedAt'>) => void;
-  removeWatchedBook: (bookId: string) => void;
-  isWatched: (bookId: string) => boolean;
-  getWatchedBooks: () => WatchedBook[];
+  books: WatchedBook[];
+  addBook: (book: Omit<WatchedBook, 'watchedAt'>) => void;
+  removeBook: (bookId: string) => void;
+  isBookWatched: (bookId: string) => boolean;
+  clearAll: () => void;
 }
 
-export const useWatchedBooksStore = create<WatchedBooksState>()(
-  persist(
-    (set, get) => ({
-      watchedBooks: [],
+export const useWatchedBooksStore = create<WatchedBooksState>((set, get) => ({
+  books: [],
 
-      addWatchedBook: book => {
-        set(state => ({
-          watchedBooks: [
-            ...state.watchedBooks.filter(b => b.id !== book.id),
-            { ...book, watchedAt: new Date() },
-          ],
-        }));
-      },
+  addBook: book => {
+    set(state => {
+      const existingBook = state.books.find(b => b.id === book.id);
+      if (existingBook) {
+        return state;
+      }
+      return {
+        books: [
+          ...state.books,
+          {
+            ...book,
+            watchedAt: new Date().toISOString(),
+          },
+        ],
+      };
+    });
+  },
 
-      removeWatchedBook: bookId => {
-        set(state => ({
-          watchedBooks: state.watchedBooks.filter(b => b.id !== bookId),
-        }));
-      },
+  removeBook: bookId => {
+    set(state => ({
+      books: state.books.filter(book => book.id !== bookId),
+    }));
+  },
 
-      isWatched: bookId => {
-        return get().watchedBooks.some(b => b.id === bookId);
-      },
+  isBookWatched: bookId => {
+    const state = get();
+    return state.books.some(book => book.id === bookId);
+  },
 
-      getWatchedBooks: () => {
-        return get().watchedBooks.sort(
-          (a, b) =>
-            new Date(b.watchedAt).getTime() - new Date(a.watchedAt).getTime()
-        );
-      },
-    }),
-    {
-      name: 'watched-books-storage',
-      partialize: state => ({ watchedBooks: state.watchedBooks }),
-    }
-  )
-);
+  clearAll: () => {
+    set({ books: [] });
+  },
+}));

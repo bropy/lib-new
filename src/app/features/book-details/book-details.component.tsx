@@ -13,6 +13,7 @@ import {
   Skeleton,
 } from '@heroui/react';
 import { ArrowLeft, RefreshCw } from 'lucide-react';
+import * as Sentry from '@sentry/nextjs';
 import { openLibraryService } from '@/pkg/libraries/rest-api/service';
 import { BookWatchButton } from '@/app/features/book-watch-button';
 import { BookComments } from '@/app/features/book-comments';
@@ -53,6 +54,21 @@ export const BookDetailsComponent: FC<IProps> = ({ slug, initialData }) => {
   // return
   if (error) {
     console.error('Error loading book:', error);
+
+    // Track book loading error with Sentry
+    Sentry.captureException(error, {
+      tags: {
+        component: 'BookDetails',
+        action: 'loadBook',
+        slug,
+      },
+      extra: {
+        slug,
+        hasInitialData: !!initialData,
+        errorMessage: error instanceof Error ? error.message : 'Unknown error',
+      },
+    });
+
     return (
       <div className='flex flex-col items-center justify-center min-h-[400px] space-y-4'>
         <h2 className='text-2xl font-bold text-foreground'>{t('notFound')}</h2>
@@ -64,14 +80,30 @@ export const BookDetailsComponent: FC<IProps> = ({ slug, initialData }) => {
             color='primary'
             variant='bordered'
             startContent={<RefreshCw className='w-4 h-4' />}
-            onPress={() => refetch()}
+            onPress={() => {
+              Sentry.addBreadcrumb({
+                message: 'User retried book loading',
+                category: 'user_action',
+                data: { slug },
+                level: 'info',
+              });
+              refetch();
+            }}
           >
             Retry
           </Button>
           <Button
             color='primary'
             startContent={<ArrowLeft className='w-4 h-4' />}
-            onPress={() => router.push('/')}
+            onPress={() => {
+              Sentry.addBreadcrumb({
+                message: 'User navigated back to home from error state',
+                category: 'user_action',
+                data: { slug },
+                level: 'info',
+              });
+              router.push('/');
+            }}
           >
             {t('backToHome')}
           </Button>
@@ -81,6 +113,22 @@ export const BookDetailsComponent: FC<IProps> = ({ slug, initialData }) => {
   }
 
   if (!book) {
+    Sentry.captureMessage('Book data not found', {
+      level: 'warning',
+      tags: {
+        component: 'BookDetails',
+        action: 'bookNotFound',
+        slug,
+      },
+      extra: {
+        slug,
+        isLoading,
+        hasError: !!error,
+        errorMessage: error ? String(error) : 'None',
+        hasInitialData: !!initialData,
+      },
+    });
+
     return (
       <div className='flex flex-col items-center justify-center min-h-[400px] space-y-4'>
         <h2 className='text-2xl font-bold text-foreground'>{t('notFound')}</h2>
@@ -102,14 +150,30 @@ export const BookDetailsComponent: FC<IProps> = ({ slug, initialData }) => {
             color='primary'
             variant='bordered'
             startContent={<RefreshCw className='w-4 h-4' />}
-            onPress={() => refetch()}
+            onPress={() => {
+              Sentry.addBreadcrumb({
+                message: 'User retried book loading from not found state',
+                category: 'user_action',
+                data: { slug },
+                level: 'info',
+              });
+              refetch();
+            }}
           >
             Retry
           </Button>
           <Button
             color='primary'
             startContent={<ArrowLeft className='w-4 h-4' />}
-            onPress={() => router.push('/')}
+            onPress={() => {
+              Sentry.addBreadcrumb({
+                message: 'User navigated back to home from not found state',
+                category: 'user_action',
+                data: { slug },
+                level: 'info',
+              });
+              router.push('/');
+            }}
           >
             {t('backToHome')}
           </Button>

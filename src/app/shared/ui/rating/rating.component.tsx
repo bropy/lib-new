@@ -3,10 +3,8 @@
 import { FC } from 'react';
 import { Star } from 'lucide-react';
 
-/**
- * Props interface for Rating component
- */
-interface IRatingProps {
+// interface
+interface IProps {
   readonly value: number;
   readonly onChange: (value: number) => void;
   readonly max?: number;
@@ -14,16 +12,17 @@ interface IRatingProps {
   readonly disabled?: boolean;
 }
 
-/**
- * Interactive star rating component with customizable size and maximum rating
- */
-export const Rating: FC<IRatingProps> = ({
+// component
+export const Rating: FC<IProps> = (props: IProps) => {
+  const {
   value,
   onChange,
   max = 5,
   size = 'md',
   disabled = false,
-}) => {
+} = props;
+
+  // return
   const sizeClasses = {
     sm: 'w-4 h-4',
     md: 'w-5 h-5',
@@ -36,6 +35,7 @@ export const Rating: FC<IRatingProps> = ({
     }
   };
 
+  // return
   return (
     <div className='flex items-center gap-1'>
       {Array.from({ length: max }, (_, index) => {

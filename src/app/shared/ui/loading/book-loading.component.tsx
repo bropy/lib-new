@@ -1,10 +1,9 @@
 import { FC } from 'react';
 import { Card, CardBody, Skeleton } from '@heroui/react';
 
-/**
- * Loading component for book details
- */
+// component
 export const BookLoadingComponent: FC = () => {
+  // return
   return (
     <div className='space-y-6'>
       <div className='flex justify-between items-center mb-4'>

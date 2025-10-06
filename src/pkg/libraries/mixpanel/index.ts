@@ -1,1 +1,8 @@
-export { initializeMixpanel, trackEvent, identifyUser, setUserProperties } from './mixpanel.client';
+export {
+  initializeMixpanel,
+  trackEvent,
+  identifyUser,
+  setUserProperties,
+  trackPageView,
+  getMixpanelInstance,
+} from './mixpanel.client';

@@ -15,9 +15,6 @@ export const bookQueryKeys = {
   byIsbn: (isbn: string) => [...bookQueryKeys.all, 'isbn', isbn] as const,
 };
 
-/**
- * Hook to fetch book details by slug
- */
 export function useBookDetails(
   slug: string,
   initialData?: BookData,
@@ -33,9 +30,6 @@ export function useBookDetails(
   });
 }
 
-/**
- * Hook to fetch trending books
- */
 export function useTrendingBooks(
   limit: number = 10,
   initialData?: BookSearchResult[],
@@ -51,27 +45,7 @@ export function useTrendingBooks(
   });
 }
 
-/**
- * Hook to search books
- */
-export function useBookSearch(
-  query: string,
-  limit: number = 10,
-  options?: Omit<UseQueryOptions<BookSearchResult[]>, 'queryKey' | 'queryFn'>
-) {
-  return useQuery({
-    queryKey: bookQueryKeys.search(query, limit),
-    queryFn: () => bookService.searchBooks(query, limit),
-    enabled: query.length > 0,
-    staleTime: 2 * 60 * 1000, // 2 minutes
-    gcTime: 5 * 60 * 1000, // 5 minutes
-    ...options,
-  });
-}
 
-/**
- * Hook to fetch book by ISBN
- */
 export function useBookByIsbn(
   isbn: string,
   options?: Omit<

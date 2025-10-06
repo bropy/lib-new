@@ -10,6 +10,7 @@ interface IProps {
   readonly initialTrendingBooks?: OpenLibraryBook[];
 }
 
+// component
 const HomeModule: FC<IProps> = (props: IProps) => {
   const { initialTrendingBooks } = props;
 

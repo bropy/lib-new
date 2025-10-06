@@ -29,28 +29,27 @@ export const BookCard: FC<IProps> = (props: IProps) => {
   // return
   return (
     <Card
-      className='w-full h-full hover:scale-105 transition-transform duration-200 cursor-pointer'
+      className='w-full h-full hover:scale-105 transition-all duration-300 cursor-pointer bg-pastel-blue/30 border-0 backdrop-blur-sm'
       isPressable
-      shadow='sm'
       onPress={handleBookClick}
     >
-      <CardHeader className='p-0 overflow-hidden'>
+      <CardHeader className='p-0 overflow-hidden rounded-t-xl'>
         <Image
           src={coverUrl}
           alt={book.title}
           className='w-full h-64 object-cover'
           fallbackSrc='/placeholder-book.svg'
-          radius='lg'
+          radius='none'
         />
       </CardHeader>
-      <CardBody className='p-4 space-y-3'>
-        <div>
-          <h3 className='font-bold text-lg line-clamp-2 mb-1 text-foreground'>
+      <CardBody className='p-6 space-y-4 bg-gradient-to-b from-pastel-blue/20 to-pastel-purple/20'>
+        <div className='space-y-2'>
+          <h3 className='font-medium text-lg line-clamp-2 text-pastel-text-indigo leading-relaxed'>
             {book.title}
           </h3>
 
           {book.author_name && book.author_name.length > 0 && (
-            <p className='text-sm text-default-600'>
+            <p className='text-sm text-pastel-text-blue/80 font-light'>
               by {book.author_name.slice(0, 2).join(', ')}
               {book.author_name.length > 2 && '...'}
             </p>
@@ -59,27 +58,34 @@ export const BookCard: FC<IProps> = (props: IProps) => {
 
         <div className='flex flex-wrap gap-2'>
           {book.first_publish_year && (
-            <Chip size='sm' variant='flat' color='primary' className='text-xs'>
+            <Chip
+              size='sm'
+              variant='flat'
+              className='bg-pastel-green text-pastel-text-green text-xs font-medium px-3 py-1 rounded-full'
+            >
               {book.first_publish_year}
             </Chip>
           )}
 
           {book.ratings_average && (
-            <Chip size='sm' variant='flat' color='warning' className='text-xs'>
+            <Chip
+              size='sm'
+              variant='flat'
+              className='bg-pastel-yellow text-pastel-text-yellow text-xs font-medium px-3 py-1 rounded-full'
+            >
               ⭐ {book.ratings_average.toFixed(1)}
             </Chip>
           )}
         </div>
 
         {book.subject && book.subject.length > 0 && (
-          <div className='flex flex-wrap gap-1'>
+          <div className='flex flex-wrap gap-2'>
             {book.subject.slice(0, 2).map((subject, index) => (
               <Chip
                 key={index}
                 size='sm'
-                variant='dot'
-                color='default'
-                className='text-xs'
+                variant='flat'
+                className='bg-pastel-rose text-pastel-text-rose text-xs font-light px-3 py-1 rounded-full'
               >
                 {subject}
               </Chip>

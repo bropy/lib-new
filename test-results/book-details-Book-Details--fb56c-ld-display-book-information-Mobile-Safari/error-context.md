@@ -1,0 +1,117 @@
+# Page snapshot
+
+```yaml
+- generic [active] [ref=e1]:
+  - generic [ref=e3]:
+    - navigation [ref=e4]:
+      - generic [ref=e5]:
+        - link "📚 Library" [ref=e7]:
+          - /url: /en
+        - list [ref=e8]:
+          - listitem [ref=e9]:
+            - button [ref=e10] [cursor=pointer]:
+              - img [ref=e11] [cursor=pointer]
+    - main [ref=e14]:
+      - generic [ref=e15]:
+        - generic [ref=e16]:
+          - generic [ref=e17]:
+            - button "Back to Home" [ref=e18] [cursor=pointer]:
+              - img [ref=e19] [cursor=pointer]
+              - text: Back to Home
+            - button "Refresh" [ref=e21] [cursor=pointer]:
+              - img [ref=e22] [cursor=pointer]
+              - text: Refresh
+          - button "Mark as Watched" [ref=e27] [cursor=pointer]: Mark as Watched
+        - generic [ref=e34]:
+          - img "The Secret of Chimneys" [ref=e38]
+          - generic [ref=e39]:
+            - generic [ref=e40]:
+              - heading "The Secret of Chimneys" [level=1] [ref=e41]
+              - generic [ref=e42]:
+                - heading "Author:" [level=3] [ref=e43]
+                - generic [ref=e46]: OL27695A
+            - separator [ref=e47]
+            - generic [ref=e48]:
+              - heading "Subjects:" [level=4] [ref=e49]
+              - generic [ref=e50]:
+                - generic [ref=e53]: Fiction
+                - generic [ref=e56]: Mystery
+                - generic [ref=e59]: Superintendent Battle (Fictitious character)
+                - generic [ref=e62]: English Detective and mystery stories
+                - generic [ref=e65]: Murder
+                - generic [ref=e68]: Investigation
+                - generic [ref=e71]: Conspiracies
+                - generic [ref=e74]: Manors
+                - generic [ref=e77]: Detective and mystery stories
+                - generic [ref=e80]: Fiction, mystery & detective, traditional
+                - generic [ref=e82]: +9 more
+            - generic [ref=e83]:
+              - heading "Description:" [level=4] [ref=e84]
+              - generic [ref=e85]: "A bit of adventure and quick cash is all that good-natured drifter Anthony Cade is looking for when he accepts a messenger job from an old friend. It sounds so simple: deliver the provocative memoirs of a recently deceased European count to a London publisher. Little did Anthony suspect that a simple errand to deliver the manuscript on behalf of his friend would drop him right in the middle of an international conspiracy, and he begins to realize that it has placed him in serious danger. Why were Count Stylptich's memoirs so important? And what was \"King Victor\" really after? The parcel holds ore than scandalous royal secrets - because it contains a stash of letters that suggest blackmail. Someone would stop at nothing to prevent the monarchy being restored in faraway Herzoslovakia. Wherever ravishing Virginia Revel went, death seemed sure to follow. First her husband died. The next to perish was a foreign prince whose ruthless power was matched by his scandalous passions. Then a bungling blackmailer followed them into the grave. Murder, blackmail, stolen letters, and a fabulous missing jewel: all under the not always co-operative eyes of Scotland Yard and the Surete. All threads lead to Chimneys, one of England's historic country house estates, where a master murderer mingled with the aristocratic guests. Virginia could turn to only one person to prove her innocence and end her nightmare, and she could only pray that she had not put her life into the hands of the man who was out to take it.... This novel was published in 1925 by Bodley Head in London, and by Dodd, Mead & Co. in New York. The Times Literary Supplement described it as \"a thick fog of mystery, cross purposes, and romance, which leads up to a most unexpected and highly satisfactory ending\".Chimneys was adapted by Christie as a stage play but was not performed until 2003, in Canada. It was filmed with the addition of Julia McKenzie as Miss Marple by ITV in 2009."
+        - generic [ref=e87]:
+          - generic [ref=e88]:
+            - heading "Leave a Comment" [level=3] [ref=e90]
+            - generic [ref=e92]:
+              - generic [ref=e93]:
+                - generic [ref=e96]:
+                  - generic [ref=e97]: Your Name*
+                  - textbox "Your Name*" [ref=e99]
+                - generic [ref=e102]:
+                  - generic [ref=e103]: Your Email*
+                  - textbox "Your Email*" [ref=e105]
+              - generic [ref=e106]:
+                - generic [ref=e107]: Rating (Optional)
+                - generic [ref=e108]:
+                  - button [ref=e109] [cursor=pointer]:
+                    - img [ref=e110] [cursor=pointer]
+                  - button [ref=e112] [cursor=pointer]:
+                    - img [ref=e113] [cursor=pointer]
+                  - button [ref=e115] [cursor=pointer]:
+                    - img [ref=e116] [cursor=pointer]
+                  - button [ref=e118] [cursor=pointer]:
+                    - img [ref=e119] [cursor=pointer]
+                  - button [ref=e121] [cursor=pointer]:
+                    - img [ref=e122] [cursor=pointer]
+              - generic [ref=e126]:
+                - generic [ref=e127]: Your Comment*
+                - textbox "Your Comment*" [ref=e129]
+              - button "Submit Comment" [disabled] [ref=e130] [cursor=pointer]:
+                - img [ref=e131] [cursor=pointer]
+                - text: Submit Comment
+          - generic [ref=e134]:
+            - heading "Comments (3)" [level=3] [ref=e135]
+            - generic [ref=e136]:
+              - generic [ref=e139]:
+                - img "Test User" [ref=e141]: Tes
+                - generic [ref=e142]:
+                  - generic [ref=e143]:
+                    - generic [ref=e144]: Test User
+                    - generic [ref=e145]: Oct 6, 2025, 11:02 AM
+                  - paragraph [ref=e146]: This is a great book!
+              - generic [ref=e149]:
+                - img "Test User" [ref=e151]: Tes
+                - generic [ref=e152]:
+                  - generic [ref=e153]:
+                    - generic [ref=e154]: Test User
+                    - generic [ref=e155]: Oct 6, 2025, 11:02 AM
+                  - paragraph [ref=e156]: This is a great book!
+              - generic [ref=e159]:
+                - img "Test User" [ref=e161]: Tes
+                - generic [ref=e162]:
+                  - generic [ref=e163]:
+                    - generic [ref=e164]: Test User
+                    - generic [ref=e165]: Oct 6, 2025, 11:01 AM
+                  - paragraph [ref=e166]: This is a great book!
+  - generic [ref=e171] [cursor=pointer]:
+    - button "Open Next.js Dev Tools" [ref=e172] [cursor=pointer]:
+      - img [ref=e173] [cursor=pointer]
+    - generic [ref=e178] [cursor=pointer]:
+      - button "Open issues overlay" [ref=e179] [cursor=pointer]:
+        - generic [ref=e180] [cursor=pointer]:
+          - generic [ref=e181] [cursor=pointer]: "0"
+          - generic [ref=e182] [cursor=pointer]: "1"
+        - generic [ref=e183] [cursor=pointer]: Issue
+      - button "Collapse issues badge" [ref=e184] [cursor=pointer]:
+        - img [ref=e185] [cursor=pointer]
+  - alert [ref=e187]
+```

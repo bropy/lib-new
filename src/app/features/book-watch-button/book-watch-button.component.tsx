@@ -15,23 +15,17 @@ interface IProps {
 }
 
 // component
-export const BookWatchButton: FC<IProps> = ({
-  bookId,
-  bookTitle,
-  bookAuthor,
-  bookCover,
-}) => {
+export const BookWatchButton: FC<IProps> = (props: IProps) => {
+  const { bookId, bookTitle, bookAuthor, bookCover } = props;
   const t = useTranslations('book');
-  const { isWatched, addWatchedBook, removeWatchedBook } =
-    useWatchedBooksStore();
-
-  const watched = isWatched(bookId);
+  const { isBookWatched, addBook, removeBook } = useWatchedBooksStore();
+  const watched = isBookWatched(bookId);
 
   const handleToggleWatch = () => {
     if (watched) {
-      removeWatchedBook(bookId);
+      removeBook(bookId);
     } else {
-      addWatchedBook({
+      addBook({
         id: bookId,
         title: bookTitle,
         author: bookAuthor,
@@ -43,13 +37,16 @@ export const BookWatchButton: FC<IProps> = ({
   // return
   return (
     <Button
-      color={watched ? 'success' : 'default'}
-      variant={watched ? 'solid' : 'bordered'}
+      variant='flat'
+      className={`min-w-32 px-6 py-3 rounded-full font-medium transition-all duration-300 ${
+        watched
+          ? 'bg-pastel-green text-pastel-text-green hover:bg-pastel-green/80'
+          : 'bg-pastel-blue text-pastel-text-blue hover:bg-pastel-blue/80'
+      }`}
       startContent={
         watched ? <Eye className='w-4 h-4' /> : <EyeOff className='w-4 h-4' />
       }
       onPress={handleToggleWatch}
-      className='min-w-32'
     >
       {watched ? t('watched') : t('markAsWatched')}
     </Button>
